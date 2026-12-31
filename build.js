@@ -11,7 +11,7 @@ fs.mkdirSync('build',{recursive:true});
 const tmp=fs.mkdtempSync('build/stylo-');
 const apk='build/StilDanismani.apk';
 for(const dir of ['assets','res/drawable','classes','dex']) fs.mkdirSync(tmp+'/'+dir,{recursive:true});
-for(const file of ['index.html','detay.html','bridge.js','ui.css','stylo.js','fit.js','app.js','style.css']) fs.copyFileSync(file,tmp+'/assets/'+file);
+for(const file of ['outfits.js','pins.js','looks-ui.js','looks.css','index.html','detay.html','bridge.js','ui.css','stylo.js','fit.js','app.js','style.css']) fs.copyFileSync(file,tmp+'/assets/'+file);
 fs.copyFileSync('icon.xml',tmp+'/res/drawable/icon.xml');
 const jar=tmp+'/android.jar';
 fs.copyFileSync(path.join(sdk,'platforms/android-35/android.jar'),jar);

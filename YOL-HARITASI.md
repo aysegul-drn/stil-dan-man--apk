@@ -1,5 +1,9 @@
 # Stil Danışmanı · Android ve Cursor yol haritası
 
+## 3.0 · Değişen kombinler
+
+Tarz, ana renk, parça sabitleme, görsel paleti ve Pin açıklamasına göre öneriler eklendi. Canlı Pinterest erişimi için onaylı uygulama ve entegrasyon testi bekleniyor.
+
 ## 2.0 · StyloAI
 
 Altı sekme, yerel profil, fotoğraf seçici, temsili önce/sonra kabini, ürün karşılaştırma ve çevrimdışı stil rehberi eklendi. Ayrıntılı form ve eski gardırop korundu. Cihazda güncelleme, fotoğraf seçimi ve dokunmatik kullanım ayrıca doğrulanmalı.

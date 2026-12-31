@@ -6,13 +6,13 @@ const storage=new Map();
 const ids={};
 for(const m of html.matchAll(/\bid="([^"]+)"/g)){
  const classes=new Set();
- ids[m[1]]={value:'',style:{},classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),contains:c=>classes.has(c),toggle:(c,on)=>on?classes.add(c):classes.delete(c)},addEventListener(){},focus(){}};
+ ids[m[1]]={value:'',style:{},classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),contains:c=>classes.has(c),toggle:(c,on)=>on?classes.add(c):classes.delete(c)},setAttribute(){},removeAttribute(k){delete this[k]},scrollIntoView(){},addEventListener(){},focus(){}};
 }
-const ctx={URL,window:{addEventListener(){},scrollTo(){}},document:{
+const ctx={clearInterval(){},URL,window:{addEventListener(){},scrollTo(){}},document:{
  getElementById:id=>{assert.ok(ids[id],'Missing '+id);return ids[id]},
  querySelectorAll:s=>s==='main > section'?Object.keys(ids).filter(k=>k.startsWith('tab-')).map(k=>ids[k]):[]},
  localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},setTimeout(){},clearTimeout(){}};
-vm.runInNewContext(src('fit.js')+'\n'+src('stylo.js'),ctx);
+vm.runInNewContext(['fit.js','outfits.js','pins.js','looks-ui.js','stylo.js'].map(src).join('\n'),ctx);
 test('offline dashboard and all six tabs',()=>{
  ctx.window.onload();
  for(const tab of ['profile','product','report','vton','wardrobe','home']){
@@ -37,4 +37,15 @@ test('no remote scripts or network requests',()=>{
  assert.doesNotMatch(html,/<script[^>]+src="https?:/);
  assert.doesNotMatch(src('stylo.js'),/fetch\(|apiKey|XMLHttpRequest/);
  assert.match(src('ui.css'),/\.bg-forest\{/);
+});
+test('image-only item, pin handoff and locks',()=>{
+ ids['inp-product-url'].value='';ids.kind.value='Elbise';ids.tone.value='Bordo';
+ ctx.analyzeCustomUrl(true);
+ assert.match(ids['look-title'].textContent,/Bordo Elbise/);
+ ctx.pinSlot(2);
+ const parts=()=>vm.runInNewContext('look.parts.map(x=>x.name)',ctx);
+ const a=parts();ctx.refreshLook();const b=parts();
+ assert.equal(a[2],b[2]);assert.notEqual(a[0],b[0]);
+ ctx.shareProduct('Chelsea bot https://pin.it/example');
+ assert.equal(ids['pin-box'].open,true);assert.match(parts()[1],/Chelsea bot/);
 });

@@ -56,7 +56,7 @@ public class Main extends Activity {
                 Uri u=request.getUrl();
                 String path=u.getPath();
                 if("appassets.androidplatform.net".equals(u.getHost()) && path!=null &&
-                    path.matches("/(index[.]html|detay[.]html|bridge[.]js|ui[.]css|stylo[.]js|app[.]js|fit[.]js|style[.]css)")){
+                    path.matches("/(looks[.]css|outfits[.]js|pins[.]js|looks-ui[.]js|index[.]html|detay[.]html|bridge[.]js|ui[.]css|stylo[.]js|app[.]js|fit[.]js|style[.]css)")){
                     String type=path.endsWith(".css")?"text/css":path.endsWith(".js")?"application/javascript":"text/html";
                     try {return new WebResourceResponse(type,"UTF-8",getAssets().open(path.substring(1)));}
                     catch(IOException ignored){}

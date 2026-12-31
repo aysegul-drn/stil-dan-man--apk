@@ -279,7 +279,7 @@
 
 function computeFit(product){
  const shape=calculateBodyShape(state.chest,state.waist,state.hip);
- const cat=/pantolon|alt giyim/i.test(product.category+' '+product.name)?1:/elbise/i.test(product.name)?2:0;
+ const cat=product.kind?({ust:1,dis:2,alt:0})[Looks.slots(product.kind)[0]]:/pantolon|alt giyim/i.test(product.category+' '+product.name)?1:/elbise/i.test(product.name)?2:0;
  const cut=product.fit==='Slim'?0:product.fit==='Oversize'?2:1;
  const [a,b]=fit([state.chest,state.waist,state.hip],cat,cut,product.stretch.includes('Yüksek'));
  const parts=axes[cat].map((k,i)=>['Göğüs','Bel','Basen'][k]+' '+(a.delta[i]>0?'+':'')+a.delta[i]+' cm');
@@ -291,7 +291,7 @@ function computeFit(product){
 
         // --- Navigation ---
         function switchTab(tabId) {
-window.scrollTo(0,0);            document.querySelectorAll('main > section').forEach(s => {
+if(tabId!=='vton')toggleCycle(true);if(tabId==='vton')startLook(getActiveProduct(),true);window.scrollTo(0,0);            document.querySelectorAll('main > section').forEach(s => {
                 s.classList.add('hidden');
                 s.classList.remove('flex');
             });
@@ -367,23 +367,24 @@ async function handleBodyPhoto(e){
 
 async function handleProductImage(e){
  try{const img=document.getElementById('product-preview');img.src=await photo(e.target.files[0]);img.classList.remove('hidden');
- document.getElementById('prod-upload-status').textContent='Görsel hazır. Ölçüleri elle karşılaştırın.'}
+ guess(e.target.files[0].name);const read=await sampleImage(img.src);el('tone').value=read(33,28,24,32);el('prod-upload-status').textContent='Görsel hazır. Rengi ve türü kontrol et.'}
  catch(err){showToast(err.message)}finally{e.target.value=''}
 }
 
-        function analyzeCustomUrl() {
+        function analyzeCustomUrl(toLooks=false) {
             const url = document.getElementById('inp-product-url').value.trim();
- if(!safeLink(url)){showToast('https:// ile başlayan bağlantı girin.');return}
- const host=new URL(url).hostname;
+ if(url&&!safeLink(url)){showToast('https:// ile başlayan bağlantı girin.');return}
+ const host=url?new URL(url).hostname:'';
  const store=/(^|[.])hepsiburada[.]com$/i.test(host)?'Hepsiburada':/(^|[.])trendyol[.]com$/i.test(host)?'Trendyol':'Mağaza';
 
             const customId = 'custom-' + Date.now();
-            const baseSample = getCatalogForPref()[0];
+            const kind=el('kind').value,color=el('tone').value;
+ const baseSample = Object.values(PRODUCT_CATALOG).flat().find(x=>Looks.detect(x.name).kind===kind)||getCatalogForPref()[0];
             const newProd = {
                 id: customId,
-                name: `${store} Seçili Ürün`,
-                brand: store,
-                category: 'Üst / Dış Giyim',
+                name: color+" "+kind, kind,color,
+                brand: url?store:'Kendi parçam',
+                category: Looks.slots(kind)[0]==='ust'?'Alt Giyim':kind,
                 fit: 'Regular',
                 stretch: 'Az Esnek',
                 fabric: 'Pamuk / Viskon Karışım',
@@ -392,14 +393,13 @@ async function handleProductImage(e){
                 icon: '🛍️',
                 tint: baseSample.tint,
                 overlaySvg: baseSample.overlaySvg,
-                combos: baseSample.combos
+                combos: []
             };
             state.customProducts.unshift(newProd);
             state.activeProductId = customId;
             persistState();
             document.getElementById('inp-product-url').value = '';
-            switchTab('report');
-            showToast('Bağlantı kaydedildi. Örnek tablo kullanıldı.');
+            if(toLooks)openLooks();else switchTab('report');
         }
 
         function toggleFavoriteCurrent() {
@@ -575,18 +575,7 @@ document.getElementById('fav-toggle').textContent=state.favorites.includes(p.id)
                 beforeSvg.classList.remove('hidden');
             }
 
-            const comboBox = document.getElementById('vton-combos-list');
-            comboBox.innerHTML = p.combos.map(c => `
-                <div class="bg-white rounded-2xl p-3.5 shadow-card border border-slate-200/70 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-earth">${c.cat}</span>
-                        <div class="text-xs font-bold text-slate-800 truncate">${c.name}</div>
-                    </div>
-                    <a href="${c.url}" target="_blank" rel="noopener" class="shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold transition ${c.store === 'Trendyol' ? 'bg-earth text-white hover:bg-earth-light' : 'bg-forest text-white hover:bg-forest-light'}">
-                        ${c.store}&#39;da İncele ↗
-                    </a>
-                </div>
-            `).join('');
+            startLook(p);
         }
 
         function renderWardrobe() {
@@ -794,7 +783,7 @@ document.getElementById('photo-consent').checked=state.kvkkPhoto;document.getEle
 
 const p=getActiveProduct(), result=computeFit(p);
 const q=userText.toLocaleLowerCase('tr-TR');
-const reply=/kombin|ayakkabı|renk/.test(q) ? p.name+' için önerim: '+p.combos.map(c=>c.name).join(', ')+'.' :
+const reply=/kombin|ayakkabı|renk/.test(q) ? p.name+' için önerim: '+look.parts.map(c=>c.name).join(', ')+'.' :
 /kesim|kalıp|vücut/.test(q) ? result.why+' '+result.warn :
 /beden|uyum|yakış|ürün/.test(q) ? result.advice :
 'Çevrimdışı stil rehberiyim. Seçtiğin ürün için beden, kesim veya kombin hakkında soru sorabilirsin.';
@@ -810,11 +799,13 @@ if(!localStorage.getItem(STORAGE_KEY)){
  const old=JSON.parse(localStorage.getItem('body')||'[]');
  ['chest','waist','hip'].forEach((k,i)=>{if(old[i]>=35&&old[i]<=250)state[k]=old[i]});
 }
-            initCompareSlider();
+            initLooks();initCompareSlider();
             renderAll();
             loadAiHistory();
         };
 function shareProduct(text){
+ if(/https:\/\/(?:[a-z]+[.])?(?:pinterest[.][a-z.]+|pin[.]it)\//i.test(text))return importPin(text);
+ guess(text);
  switchTab('product');
  document.getElementById('inp-product-url').value=safeLink((text.match(/https:\/\/[^\s]+/i)||[''])[0]);
 }

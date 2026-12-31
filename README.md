@@ -1,10 +1,22 @@
 # stil-dan-man--apk
 
-## StyloAI 2.0 · Stil Danışmanı
+## StyloAI 3.0 · Stil Danışmanı
 
 [Android APK dosyasını indir](https://github.com/aysegul-drn/stil-dan-man--apk/raw/refs/heads/main/StilDanismani.apk)
 
 Android 8.0 ve üzeri için kişisel deneme sürümü. Güncel Android Sistem WebView kullanın. APK geliştirme anahtarıyla imzalanır. Google Play yayın paketi değildir.
+
+## Kombinler · 3.0
+
+Ürün sekmesinde bir fotoğraf seçin veya bağlantı yapıştırın. Otomatik önerilen ana rengi ve türü kontrol edip **Bu parçayla kombin yap** düğmesine dokunun. Fotoğraftan yalnızca orta alanın rengi alınır. Tür tahmini dosya adı veya URL kelimelerine dayanır.
+
+- Kabin her açıldığında öneriler değişir. Otomatik değiştir seçeneği açıkken sabitlenmeyen parçalar 12 saniyede bir yenilenir. Günlük, ofis, spor veya davet seçin. Sabitle ile parçayı koruyup Yeni kombin ile diğerlerini değiştirin. Tarz değişikliği sabitlemeleri sıfırlar.
+- Pinterest araması yalnızca parça türü, renk, tarz ve koleksiyon tercihini tarayıcıya gönderir. Fotoğraflar ve ölçüler cihazda kalır. Beğendiğiniz Pin açıklamasını paylaşın veya Pinterest’ten ilham al bölümünde ekran görüntüsü seçin. Uygulama üç bölgeden renk alır. Bunları elle düzeltmek mümkündür. Bağlantı tek başına Pin içeriğini getirmez.
+- Kaydedilen son 50 set Gardırop bölümündedir. Mağaza bağlantıları arama açar. Ürün mevcudiyeti doğrulanmaz.
+
+### İsteğe bağlı Pinterest verileri
+
+Dağıtılan APK'da canlı Pinterest servisi yoktur. Onaylı Partner Search erişimi bulunan geliştiriciler PINTEREST_ACCESS_TOKEN ortam değişkenini yalnızca derleme bilgisayarında tanımlayıp `node sync-pinterest.js` ardından `node build.js` çalıştırabilir. Bu işlem katalog türlerine göre arama yapar, Pin açıklamalarından yerel katalogla eşleşen terimleri pins.js dosyasına kaydeder. Gizli anahtar APK'ya konmaz. Canlı erişim olmadan yalnızca örnek API yanıtıyla test edilmiştir.
 
 ## 2.0 sürümü
 
@@ -31,7 +43,7 @@ Depoyu klonlayın veya GitHub Code → Download ZIP ile indirip açın. Cursor i
 | İşlem | Komut |
 | --- | --- |
 | Yerel önizleme | `node preview.js` |
-| Testler | `node --test fit.test.js flow.test.js stylo.test.js` |
+| Testler | `node --test fit.test.js flow.test.js stylo.test.js outfits.test.js` |
 | APK oluşturma | `node build.js` veya Ctrl+Shift+B |
 
 Önizleme için http://127.0.0.1:4173 adresini açın. Dosyaları düzenledikten sonra sayfayı yenileyin. Ctrl+C sunucuyu kapatır. Android paylaşımı sadece telefonda çalışır.

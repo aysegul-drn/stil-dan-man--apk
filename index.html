@@ -73,7 +73,7 @@
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(27, 67, 50, 0.18); border-radius: 999px; }
     input[type=range]{min-height:22px} .nav-btn{min-height:48px} #compare-container{touch-action:pan-y} #ai-chat-modal>div{max-height:92dvh} body{overflow-wrap:anywhere} @media(max-width:370px){main{padding-inline:10px!important} .nav-btn span{font-size:9px}} </style>
-</head>
+<link rel="stylesheet" href="looks.css"></head>
 <body class="text-slate-800 antialiased min-h-screen flex justify-center">
 
     <!-- Main Centered Mobile-First App Shell -->
@@ -128,7 +128,7 @@
                     </div>
                     <button onclick="switchTab('product')" class="mt-4 w-full py-3 rounded-2xl bg-white text-forest font-bold text-sm hover:bg-emerald-50 active:scale-[0.98] transition flex items-center justify-center gap-2 shadow-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                        Yeni Ürün Analiz Et
+                        Yeni ürünle kombin yap
                     </button>
                 </div>
 
@@ -264,7 +264,7 @@
             <!-- ==================== SEKME 3: ÜRÜN ANALİZİ ==================== -->
             <section id="tab-product" class="tab-view hidden flex-col gap-4">
                 <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-200/70 flex flex-col gap-3">
-                    <h3 class="text-sm font-bold text-forest">Trendyol / Hepsiburada Ürün Ekle</h3>
+                    <h3 class="text-sm font-bold text-forest">Kombinin ana parçası</h3>
                     <div>
                         <label class="text-xs font-semibold text-slate-600 block mb-1">Ürün Bağlantısı (Link)</label>
                         <input id="inp-product-url" type="url" placeholder="https://www.trendyol.com/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-cream text-sm focus:outline-none focus:border-forest">
@@ -280,9 +280,11 @@
                         </label>
                     </div>
 <img id="product-preview" alt="Ürün ekran görüntüsü" class="hidden w-full max-h-80 object-contain">
-<p class="text-xs text-slate-600">Bağlantı kaydedilir. Görsel ve bağlantıdan otomatik ölçü okunmaz.</p>
+<div class="look-fields"><label>Parça<select id="kind"></select></label><label>Ana renk<select id="tone"></select></label></div>
+<p class="text-xs text-slate-600">Fotoğrafın ortasından renk tahmin edilir. Parça ve rengi kontrol et. Bağlantı isteğe bağlıdır.</p>
+<button onclick="analyzeCustomUrl(true)" class="w-full py-3 rounded-2xl bg-earth text-white text-sm font-bold">Bu parçayla kombin yap →</button>
 <a href="detay.html" class="text-sm font-bold text-earth">Giysi ölçülerini elle karşılaştır →</a>                    <button onclick="analyzeCustomUrl()" class="w-full py-3 rounded-2xl bg-forest text-white text-sm font-bold hover:bg-forest-light active:scale-[0.98] transition shadow-sm">
-                        Analiz Et
+                        Beden raporu oluştur
                     </button>
                 </div>
 
@@ -334,7 +336,7 @@
                     <p id="report-advice" class="text-xs text-slate-700 leading-relaxed"></p>
                 </div>
 
-<a id="source-link" class="hidden text-sm font-bold text-earth" rel="noreferrer">Mağazada aç ↗</a><a href="detay.html" class="text-sm font-bold text-forest">Ayrıntılı beden tablosu →</a>                <div class="grid grid-cols-2 gap-2.5 mt-1">
+<button class="py-3 rounded-2xl bg-forest text-white text-sm font-bold" onclick="openLooks()">Kombin önerilerini gör →</button><a id="source-link"  class="hidden text-sm font-bold text-earth" rel="noreferrer">Mağazada aç ↗</a><a href="detay.html" class="text-sm font-bold text-forest">Ayrıntılı beden tablosu →</a>                <div class="grid grid-cols-2 gap-2.5 mt-1">
                     <button onclick="switchTab('vton')" class="py-3 rounded-2xl bg-earth text-white text-xs font-bold hover:bg-earth-light transition shadow-sm">
                         Sihirli Kabin&#39;de Gör
                     </button>
@@ -402,13 +404,24 @@
                 </div>
 
                 <div class="flex flex-col gap-2.5">
-                    <h3 class="text-sm font-bold text-forest px-1">Tamamlayıcı Kombin Parçaları</h3>
-                    <div id="vton-combos-list" class="flex flex-col gap-2.5"></div>
-                </div>
-            </section>
+                    <div id="look-panel">
+<div><h3>Kombinini tamamla</h3><p id="look-title"></p></div>
+<div id="style-buttons"></div>
+<div class="look-actions"><button class="main-look" onclick="refreshLook()">↻ Yeni kombin</button><button onclick="saveLook()">♡ Kaydet</button></div>
+<button id="cycle" aria-pressed="false" onclick="toggleCycle()">Otomatik değiştir · 12 sn</button><p id="look-info" aria-live="polite"></p>
+<div id="vton-combos-list" class="flex flex-col gap-2.5"></div>
+<a id="pin-search" rel="noreferrer">Pinterest’te benzer kombinlere bak ↗</a>
+<details id="pin-box"><summary>Pinterest’ten ilham al</summary>
+<p>Beğendiğin kombinin ekran görüntüsünü seç. Üç bölgeden renk alıp önerilere uygularız. Parça türleri için Pin açıklamasını ekleyebilirsin.</p>
+<label class="pick-pin">Kombin görseli seç<input hidden type="file" accept="image/*" onchange="pinPhoto(event)"></label>
+<img id="pin-image" hidden alt="İlham görseli">
+<div id="pin-colors"></div>
+<input id="pin-words" placeholder="Örn. jean, loafer, tote çanta" maxlength="240">
+<div class="look-actions"><button class="main-look" onclick="pinText(el('pin-words').value)">Açıklamayı uygula</button><button onclick="resetPins()">Sıfırla</button></div>
+</details></div></section>
 
             <!-- ==================== SEKME 6: GARDIROP & AYARLAR ==================== -->
-            <section id="tab-wardrobe" class="tab-view hidden flex-col gap-4"><a class="text-sm font-bold text-earth" href="detay.html" onclick="sessionStorage.setItem('openCloset','1')">Kayıtlı ayrıntılı raporlarım →</a>
+            <section id="tab-wardrobe" class="tab-view hidden flex-col gap-4"><a class="text-sm font-bold text-earth" href="detay.html" onclick="sessionStorage.setItem('openCloset','1')">Kayıtlı ayrıntılı raporlarım →</a><details class="bg-white rounded-2xl p-3"><summary class="text-sm font-bold text-forest">Kaydettiğim kombinler</summary><div id="saved-looks"></div></details>
                 <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-200/70">
                     <div class="flex items-center justify-between mb-3">
                         <h3 class="text-sm font-bold text-forest">Favori Ürünlerim</h3>
@@ -550,4 +563,4 @@
     </div>
 
     <!-- ==================== JAVASCRIPT LOGIC ==================== -->
-<script src="fit.js"></script><script src="stylo.js"></script></body></html>
+<script src="fit.js"></script><script src="outfits.js"></script><script src="pins.js"></script><script src="looks-ui.js"></script><script src="stylo.js"></script></body></html>

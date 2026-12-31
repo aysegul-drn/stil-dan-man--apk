@@ -30,7 +30,8 @@
           "--test",
           "fit.test.js",
           "flow.test.js",
-          "stylo.test.js"
+          "stylo.test.js",
+          "outfits.test.js"
         ],
         "problemMatcher": []
       },

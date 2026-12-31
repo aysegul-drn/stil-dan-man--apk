@@ -1,0 +1,23 @@
+#look-panel,.look-fields,#saved-looks{font-size:13px;color:#1b4332}
+#look-panel{scroll-margin-top:88px;display:grid;gap:12px;padding-bottom:12px}
+.look-fields,#pin-colors,#style-buttons,.look-actions{display:flex;gap:6px}
+.look-fields label,#pin-colors label,#style-buttons button,.look-actions button{flex:1;min-width:0;font-weight:600}
+#pin-colors label{font-size:11px}
+.look-fields select,#look-panel select,#pin-words{display:block;padding:10px 4px;border:1px solid #d8dfd8;background:white;border-radius:10px;width:100%;margin-top:5px}
+#look-panel button,#pin-search,.pick-pin,#saved-looks button{border-radius:13px;background:#ebf2ee;font-weight:700;padding:11px 8px;min-height:42px;text-align:center}
+#look-panel button[aria-pressed=true],#look-panel button.main-look{background:#1b4332;color:white}
+#look-panel h3{font-weight:800;font-size:18px}#look-title{color:#765237;font-weight:600}
+#look-info{font-size:12px;color:#566459}
+#pin-search{background:#a61931;color:#fff;display:block}
+#pin-box{background:#f4efea;padding:14px;border-radius:16px}
+#pin-box summary{font-weight:700;cursor:pointer}#pin-box p{margin:10px 0}
+#pin-image{width:100%;max-height:200px;object-fit:contain;margin:10px 0}
+.pick-pin{display:block;background:white;margin:10px 0;cursor:pointer}
+#pin-words{margin:10px 0;padding:10px}
+.piece,#saved-looks>div{display:flex;align-items:center;gap:10px;background:white;border:1px solid #e7e7df;border-radius:18px;padding:13px}
+.piece .swatch{width:30px;height:50px;border:1px solid #0001;flex-shrink:0;border-radius:16px}
+.piece strong{display:block}.piece small{color:#6f4e37}
+.piece button,#saved-looks button{margin-left:auto;flex-shrink:0;font-size:11px}
+.shops{display:flex;gap:9px;flex-wrap:wrap;font-size:11px;font-weight:700;color:#815137}
+.shops a{padding:7px 0}#saved-looks>div{margin-top:8px}
+#pin-image[hidden]{display:none}#look-panel>*{min-width:0}
