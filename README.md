@@ -1,1 +1,35 @@
 # stil-dan-man--apk
+
+## Stylo · Stil Danışmanı
+
+[Android APK dosyasını indir](https://github.com/aysegul-drn/stil-dan-man--apk/raw/refs/heads/main/StilDanismani.apk)
+
+Android 8.0 ve üzeri için kişisel deneme sürümü. Güncel Android Sistem WebView kullanın. APK geliştirme anahtarıyla imzalanır. Google Play yayın paketi değildir.
+
+## İlk deneme
+
+1. Elbise seçip göğüs 88, bel 70, basen 94 cm girin.
+2. Standart duruşu seçin ve **Bedenimi bul** düğmesine dokunun. Örnek tabloda M görünür.
+3. Gerçek ürün için **Giysi ölçülerini düzenle** bölümüne giysinin tam çevrelerini yazın. Yalnızca en verilmişse ikiyle çarpın. Marka tablolarındaki vücut ölçülerini giysi çevresi olarak kullanmayın.
+4. Raporu gardıroba kaydedin. Sonradan favori yapabilir veya silebilirsiniz. Android paylaşım menüsünden metin ve ürün bağlantısı alabilirsiniz.
+
+Ürün sayfaları otomatik okunmaz. Rapor tahminidir. Fotoğraf analizi, sanal giydirme, hesap ve bulut eşitleme yoktur. Ölçüleri hatırlama isteğe bağlıdır. Kaydedilen raporlar cihazdaki WebView alanında tutulur. Uygulama kaldırıldığında veriler silinebilir.
+
+## Cursor ile çalışma
+
+Depoyu klonlayın veya GitHub Code → Download ZIP ile indirip açın. Cursor içinde **File → Open Workspace from File** ile **StyloAI.code-workspace** dosyasını seçin. Terminali proje kökünde açın.
+
+| İşlem | Komut |
+| --- | --- |
+| Yerel önizleme | `node preview.js` |
+| Testler | `node --test fit.test.js flow.test.js` |
+| APK oluşturma | `node build.js` veya Ctrl+Shift+B |
+
+Önizleme için http://127.0.0.1:4173 adresini açın. Dosyaları düzenledikten sonra sayfayı yenileyin. Ctrl+C sunucuyu kapatır. Android paylaşımı sadece telefonda çalışır.
+
+Windows, Node.js 20+, JDK 17, Android SDK Platform 35 ve Build Tools 35.0.0 gerekir. SDK varsayılan konumunda değilse ANDROID_HOME ayarlayın. npm install gerekmez. Yeni APK **build/StilDanismani.apk** konumuna yazılır. Kök dizindeki APK son paylaşılan sürümdür. Başka bilgisayarda derlenen farklı imzalı APK mevcut kurulumun üzerine kurulamaz. Özel anahtarı depoya koymayın.
+
+## Geliştirme
+
+Arayüz index.html ve style.css, etkileşimler app.js, beden hesabı fit.js, Android kabuğu Main.java içindedir. Ayrıntılar için [yol haritasına](YOL-HARITASI.md) bakın.
+

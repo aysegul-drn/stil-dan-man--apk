@@ -1,0 +1,51 @@
+{
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+  "settings": {
+    "files.exclude": {
+      "build": true
+    }
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Stylo • Önizleme",
+        "type": "process",
+        "command": "node",
+        "args": [
+          "preview.js"
+        ],
+        "isBackground": true,
+        "problemMatcher": []
+      },
+      {
+        "label": "Stylo • Test",
+        "type": "process",
+        "command": "node",
+        "args": [
+          "--test",
+          "fit.test.js",
+          "flow.test.js"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "Stylo • APK oluştur",
+        "type": "process",
+        "command": "node",
+        "args": [
+          "build.js"
+        ],
+        "problemMatcher": [],
+        "group": {
+          "kind": "build",
+          "isDefault": true
+        }
+      }
+    ]
+  }
+}

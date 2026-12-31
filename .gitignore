@@ -1,0 +1,8 @@
+build/
+.env*
+*.keystore
+*.jks
+*.apk
+local.properties
+node_modules/
+.idea/
