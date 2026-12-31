@@ -72,7 +72,17 @@
         ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(27, 67, 50, 0.18); border-radius: 999px; }
-    input[type=range]{min-height:22px} .nav-btn{min-height:48px} #compare-container{touch-action:pan-y} #ai-chat-modal>div{max-height:92dvh} body{overflow-wrap:anywhere} @media(max-width:370px){main{padding-inline:10px!important} .nav-btn span{font-size:9px}} </style>
+    input[type=range]{min-height:22px} .nav-btn{min-height:48px} #compare-container{touch-action:pan-y} #ai-chat-modal>div{max-height:92dvh} body{overflow-wrap:anywhere} @media(max-width:370px){main{padding-inline:10px!important} .nav-btn span{font-size:9px}} #fit-panel{background:white;border:1px solid #dbe6de;padding:16px;border-radius:22px;font-size:13px;color:#1b4332;display:grid;gap:12px}
+#fit-panel button,#fit-panel select,#fit-panel input[type=password],.fit-upload{padding:12px;border-radius:13px;background:#ebf2ee;min-width:0;width:100%;text-align:center;font-weight:600}
+#fit-panel #fit-run{background:#1b4332;color:white}#fit-panel button:disabled{opacity:.5}
+#fit-panel summary{font-weight:bold;cursor:pointer}#fit-panel details>*{margin:8px 0}
+#fit-result{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#eef0ed}
+#fit-result[hidden],#cloth-thumb[hidden],.real-fit .vton-3d-stage{display:none!important}
+.real-fit #vton-before-photo{object-fit:contain}
+#cloth-thumb{max-height:130px;max-width:100%;margin:auto}
+#fit-status:empty{display:none}#fit-status{font-weight:600;color:#784827}
+#compare-container{scroll-margin-top:84px}
+</style>
 <link rel="stylesheet" href="looks.css"></head>
 <body class="text-slate-800 antialiased min-h-screen flex justify-center">
 
@@ -348,6 +358,23 @@
 
             <!-- ==================== SEKME 5: SİHİRLİ KABİN & KOMBİNLER ==================== -->
             <section id="tab-vton" class="tab-view hidden flex-col gap-4">
+<div id="fit-panel">
+<h3 class="text-sm font-bold">Fotoğrafla dene · FASHN VTON 1.5</h3>
+<p>Tek açıdan giyilmiş görünümü dene. Önden çekilmiş bir fotoğraf ve net bir giysi görseli seç. Sonuç beden garantisi vermez.</p>
+<button id="fit-person" onclick="switchTab('profile')">Profil fotoğrafı ekle</button>
+<label class="fit-upload">Giysi fotoğrafı seç<input hidden type="file" accept="image/*" onchange="selectCloth(event)"></label>
+<img id="cloth-thumb" hidden alt="Seçili giysi">
+<div class="look-fields"><label>Giysi<select id="fit-category" onchange="clearResult()"><option value="tops">Üst</option><option value="bottoms">Alt</option><option value="one-pieces">Elbise / tulum</option></select></label>
+<label>Görsel<select id="fit-format" onchange="clearResult()"><option value="flat-lay">Tek ürün</option><option value="model">Mankenli</option></select></label></div>
+<details open><summary>USB ile kendi bilgisayarımda çalıştır</summary>
+<p>Önce telefonu USB ile bağla. Cursor’da Stylo • Telefonu bağla görevini başlat ve terminaldeki kodu gir.</p>
+<input type="password" id="fit-key" autocomplete="off" maxlength="16" placeholder="Eşleştirme kodu" aria-label="USB eşleştirme kodu">
+<label class="flex gap-2"><input id="fit-consent" type="checkbox">18 yaşımı doldurdum. Kendi fotoğrafımla giysi görselinin eşleştirdiğim bilgisayarda işlenmesini onaylıyorum.</label>
+<button id="fit-run" onclick="runFitting()">Fotoğrafta dene</button></details>
+<details><summary>Kaggle sonucunu karşılaştır</summary><p>Aynı profil fotoğrafıyla ürettiğin sonuç dosyasını seç.</p><input type="file" accept="image/*" onchange="importFit(event)"></details>
+<p id="fit-status" role="status"></p>
+<button onclick="setCloth('')">Giysiyi ve sonucu temizle</button>
+</div>
                 <div class="bg-white rounded-3xl p-3 shadow-card border border-slate-200/70">
                     <div id="compare-container" class="relative w-full h-96 rounded-2xl overflow-hidden bg-slate-200 cursor-ew-resize">
                         <!-- AFTER Layer (Realistic Studio Lighting + Garment Overlay) -->
@@ -373,7 +400,8 @@
                             </div>
                         </div>
 
-                        <!-- BEFORE Layer (Top Clipped - Original) -->
+                        <img id="fit-result" hidden alt="Giydirme sonucu">
+<!-- BEFORE Layer (Top Clipped - Original) -->
                         <div id="compare-before" class="absolute inset-0 bg-gradient-to-b from-[#F4EFEA] to-[#E5DDD5] flex flex-col items-center justify-center" style="clip-path: inset(0 50% 0 0);">
                             <img id="vton-before-photo" src="" alt="Önce" class="hidden w-full h-full object-cover">
                             <svg id="vton-before-svg" class="w-40 h-64 text-earth" viewBox="0 0 80 140" fill="none">
@@ -391,13 +419,13 @@
                         </div>
 
                         <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-md bg-black/60 text-white text-[9.5px] font-medium backdrop-blur-sm z-20 pointer-events-none">
-                            Temsili çizimdir. Gerçek giysi uyumunu göstermez.
+                            <span id="fit-label">Örnek çizim · Model sonucu henüz yok</span>
                         </span>
                     </div>
 
                     <div class="flex items-center justify-between px-1 pt-2.5">
                         <span id="vton-caption" class="text-xs font-bold text-forest">Keten Blazer • M (%94)</span>
-                        <button onclick="showToast('Kabin yalnızca örnek çizimi fotoğrafın üzerine yerleştirir.')" class="text-[11px] font-medium text-earth hover:underline">
+                        <button onclick="showToast('FASHN iki fotoğraftan tek açı üretir. Beden ve kumaş uyumu tahminidir.')" class="text-[11px] font-medium text-earth hover:underline">
                             Nasıl çalışır?
                         </button>
                     </div>
@@ -455,7 +483,7 @@
                         </label>
                     </div>
 
-<p class="text-xs text-slate-600">Fotoğraf bu cihazda kalır. İzni kapatmak kayıtlı fotoğrafı siler. Profil ve sohbet verileri cihazda saklanır.</p>
+<p class="text-xs text-slate-600">Fotoğraf yalnızca onay verdiğinde USB ile eşleştirdiğin bilgisayara aktarılır. İzni kapatmak kayıtlı fotoğrafı siler. Profil ve sohbet verileri cihazda saklanır.</p>
 
                     <button onclick="openResetModal()" class="mt-2 w-full py-3 rounded-2xl bg-red-50 text-red-700 border border-red-200 text-xs font-bold hover:bg-red-100 transition">
                         Verilerimi / Hesabımı Sil
@@ -563,4 +591,4 @@
     </div>
 
     <!-- ==================== JAVASCRIPT LOGIC ==================== -->
-<script src="fit.js"></script><script src="outfits.js"></script><script src="pins.js"></script><script src="looks-ui.js"></script><script src="stylo.js"></script></body></html>
+<script src="fit.js"></script><script src="outfits.js"></script><script src="pins.js"></script><script src="looks-ui.js"></script><script src="vton.js"></script><script src="stylo.js"></script></body></html>

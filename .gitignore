@@ -6,3 +6,9 @@ build/
 local.properties
 node_modules/
 .idea/
+
+weights/
+.venv/
+__pycache__/
+.vton/
+*.part

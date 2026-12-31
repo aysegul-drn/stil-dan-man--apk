@@ -6,7 +6,10 @@
   ],
   "settings": {
     "files.exclude": {
-      "build": true
+      "build": true,
+      ".vton": true,
+      "weights": true,
+      "__pycache__": true
     }
   },
   "tasks": {
@@ -47,6 +50,35 @@
           "kind": "build",
           "isDefault": true
         }
+      },
+      {
+        "label": "Stylo • Modeli kur",
+        "type": "process",
+        "command": "python",
+        "args": [
+          "kabin.py",
+          "install"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "Stylo • Bilgisayarda dene",
+        "type": "process",
+        "command": "python",
+        "args": [
+          "kabin.py",
+          "pc"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "Stylo • Telefonu bağla",
+        "type": "process",
+        "command": "python",
+        "args": [
+          "kabin.py"
+        ],
+        "problemMatcher": []
       }
     ]
   }

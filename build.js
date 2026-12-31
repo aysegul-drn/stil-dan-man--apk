@@ -10,14 +10,15 @@ function run(tool,...args){execFileSync(tool,args,{stdio:'inherit',windowsHide:t
 fs.mkdirSync('build',{recursive:true});
 const tmp=fs.mkdtempSync('build/stylo-');
 const apk='build/StilDanismani.apk';
-for(const dir of ['assets','res/drawable','classes','dex']) fs.mkdirSync(tmp+'/'+dir,{recursive:true});
-for(const file of ['outfits.js','pins.js','looks-ui.js','looks.css','index.html','detay.html','bridge.js','ui.css','stylo.js','fit.js','app.js','style.css']) fs.copyFileSync(file,tmp+'/assets/'+file);
+for(const dir of ['assets','res/xml','res/drawable','classes','dex']) fs.mkdirSync(tmp+'/'+dir,{recursive:true});
+for(const file of ['vton.js','outfits.js','pins.js','looks-ui.js','looks.css','index.html','detay.html','bridge.js','ui.css','stylo.js','fit.js','app.js','style.css']) fs.copyFileSync(file,tmp+'/assets/'+file);
+fs.copyFileSync('network_security_config.xml',tmp+'/res/xml/network_security_config.xml');
 fs.copyFileSync('icon.xml',tmp+'/res/drawable/icon.xml');
 const jar=tmp+'/android.jar';
 fs.copyFileSync(path.join(sdk,'platforms/android-35/android.jar'),jar);
 run(bt+'/aapt2.exe','compile','--dir',tmp+'/res','-o',tmp+'/res.zip');
 run(bt+'/aapt2.exe','link','-I',jar,'--manifest','AndroidManifest.xml','-A',tmp+'/assets','-o',tmp+'/app.apk',tmp+'/res.zip');
-run('javac','-encoding','UTF-8','--release','8','-classpath',jar,'-d',tmp+'/classes','Main.java');
+run('javac','-encoding','UTF-8','--release','8','-classpath',jar,'-d',tmp+'/classes','Main.java','TryOnBridge.java');
 run('jar','cf',tmp+'/classes.jar','-C',tmp+'/classes','.');
 run('java','-cp',bt+'/lib/d8.jar','com.android.tools.r8.D8','--lib',jar,'--min-api','26','--output',tmp+'/dex',tmp+'/classes.jar');
 run('jar','uf',tmp+'/app.apk','-C',tmp+'/dex','classes.dex');

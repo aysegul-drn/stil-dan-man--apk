@@ -21,6 +21,12 @@ public class Main extends Activity {
             chooser=null;
         }
     }
+    TryOnBridge bridge;
+    @Override protected void onDestroy(){
+        if(bridge!=null)bridge.close();
+        if(web!=null){web.removeJavascriptInterface("StyloUSB");web.destroy();}
+        super.onDestroy();
+    }
     WebView web;
     String pending;
     boolean ready;
@@ -51,12 +57,14 @@ public class Main extends Activity {
         cfg.setAllowFileAccess(false);
         cfg.setAllowContentAccess(false);
         cfg.setBlockNetworkLoads(true);
+        bridge=new TryOnBridge(web);
+        web.addJavascriptInterface(bridge,"StyloUSB");
         web.setWebViewClient(new WebViewClient(){
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request){
                 Uri u=request.getUrl();
                 String path=u.getPath();
                 if("appassets.androidplatform.net".equals(u.getHost()) && path!=null &&
-                    path.matches("/(looks[.]css|outfits[.]js|pins[.]js|looks-ui[.]js|index[.]html|detay[.]html|bridge[.]js|ui[.]css|stylo[.]js|app[.]js|fit[.]js|style[.]css)")){
+                    path.matches("/(vton[.]js|looks[.]css|outfits[.]js|pins[.]js|looks-ui[.]js|index[.]html|detay[.]html|bridge[.]js|ui[.]css|stylo[.]js|app[.]js|fit[.]js|style[.]css)")){
                     String type=path.endsWith(".css")?"text/css":path.endsWith(".js")?"application/javascript":"text/html";
                     try {return new WebResourceResponse(type,"UTF-8",getAssets().open(path.substring(1)));}
                     catch(IOException ignored){}

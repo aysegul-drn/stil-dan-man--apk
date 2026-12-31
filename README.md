@@ -1,10 +1,30 @@
 # stil-dan-man--apk
 
-## StyloAI 3.0 · Stil Danışmanı
+## StyloAI 4.0 · Stil Danışmanı
 
 [Android APK dosyasını indir](https://github.com/aysegul-drn/stil-dan-man--apk/raw/refs/heads/main/StilDanismani.apk)
 
 Android 8.0 ve üzeri için kişisel deneme sürümü. Güncel Android Sistem WebView kullanın. APK geliştirme anahtarıyla imzalanır. Google Play yayın paketi değildir.
+
+## Fotoğrafta dene · 4.0
+
+[Önceden eğitilmiş FASHN VTON 1.5](https://github.com/fashn-AI/fashn-vton-1.5) ile kişi ve giysi fotoğrafından tek açılı bir görüntü üretir. Desen, yazı ve vücut hatlarında hata olabilir. Sonuç döndürülebilir 3B model veya beden ölçümü sağlamaz. [Ağırlıklar](https://huggingface.co/fashn-ai/fashn-vton-1.5) ve yardımcı modeller bilgisayarda tutulur. APK tek başına yapay zekâ işlemini çalıştırmaz.
+
+### Windows ve Cursor
+
+1. StyloAI.code-workspace dosyasını açın. Yeni bilgisayarda Python 3.12, Git ve güncel NVIDIA sürücüsü kullanın. Terminalde bir kez `py -3.12 kabin.py install` çalıştırın. Python 3.12 varsayılan ise Cursor görevlerinden **Stylo • Modeli kur** da kullanılabilir. Birkaç GB indirme yapılır. `python kabin.py check` ağırlıkları doğrular ve eksikleri indirir.
+2. Telefonsuz kullanım için **Kabin.cmd** dosyasına çift tıklayın veya **Stylo • Bilgisayarda dene** veya `python kabin.py pc` ile pencereyi açın. Önden çekilmiş, kolların gövdeyi kapatmadığı aydınlık bir fotoğraf ve tek giysi seçin. Kategoriyi ve giysinin manken üzerinde mi düz zeminde mi olduğunu belirtin.
+3. Telefon için Android SDK Platform Tools gerekir. APK'yı kurun. Yalnızca güvendiğiniz bilgisayarda USB hata ayıklamaya izin verin. Tek telefonu veri kablosuyla bağlayın. **Stylo • Telefonu bağla** veya `python kabin.py` çalıştırın. Terminali açık tutun.
+4. Profil fotoğrafınızı ekleyin. Kabin'de giysi görselini, türünü ve kategorisini seçin. USB bölümünde terminaldeki 16 karakterlik oturum kodunu girin. İşleme onayını verip **Fotoğrafta dene** seçeneğine dokunun. Sonucu kaydırarak karşılaştırın.
+5. Bitince Ctrl+C ile hizmeti durdurun ve USB hata ayıklamayı kapatın. Hizmet yalnızca 127.0.0.1:8765 üzerinde çalışır. USB modunda görseller bilgisayarda bellekte işlenir. Eşleştirme kodunu paylaşmayın.
+
+Windows kurulumunda poz analizi CPU üzerinde çalıştığından ONNX Runtime'ın CPU paketi kullanılır. Bu nedenle pip check, ana paketin bildirdiği onnxruntime-gpu bağımlılığını eksik gösterebilir.
+
+### İsteğe bağlı Kaggle denemesi
+
+[StyloAI-Kaggle.ipynb](StyloAI-Kaggle.ipynb) dosyasını özel bir Kaggle Notebook olarak içe aktarın. GPU ve interneti açıp hücreleri sırayla çalıştırın. Önce örnekleri deneyin. Kaggle'a yüklediğiniz görüntüler o hizmetle paylaşılır. Sonucu indirip uygulamada içe aktarabilirsiniz. USB için Kaggle hesabı gerekmez.
+
+Sunucu testlerini kurulumdan sonra PowerShell'de `.\.vton\Scripts\python.exe -m unittest test_tryon` ile çalıştırın.
 
 ## Kombinler · 3.0
 
@@ -25,7 +45,7 @@ Dağıtılan APK'da canlı Pinterest servisi yoktur. Onaylı Partner Search eri�
 - Profilim bölümündeki örnek ölçüleri güncelleyin. Kadın, erkek veya unisex koleksiyonunu seçin.
 - Ürün ekranından örnek parçaları inceleyin. Bağlantılar kaydedilir, ekran görüntüsü elle karşılaştırma için gösterilir.
 - Rapor ve Kabin ekranlarında beden tavsiyesini, önce/sonra kaydırıcısını ve kombinleri inceleyin.
-- Kabin, fotoğrafın üzerine örnek çizim yerleştirir. Otomatik vücut analizi veya gerçekçi yapay zekâ giydirme yapmaz. Stil rehberi yerel kurallarla çalışır. Profil fotoğrafı yetişkin onayıyla cihazda saklanır. İzni kaldırmak fotoğrafı siler.
+- Kabin, model sonucu gelene kadar örnek çizim gösterir. Stil rehberi yerel kurallarla çalışır. Profil fotoğrafı yetişkin onayıyla cihazda saklanır. İzni kaldırmak fotoğrafı siler.
 
 ## İlk deneme
 

@@ -400,6 +400,12 @@ async function handleProductImage(e){
             persistState();
             document.getElementById('inp-product-url').value = '';
             if(toLooks)openLooks();else switchTab('report');
+            const preview=el('product-preview');
+            if(preview.src?.startsWith('data:image/')){
+                setCloth(preview.src);
+                preview.removeAttribute('src');preview.classList.add('hidden');
+                el('prod-upload-status').textContent='Görsel kabine aktarıldı';
+            }
         }
 
         function toggleFavoriteCurrent() {
@@ -575,7 +581,7 @@ document.getElementById('fav-toggle').textContent=state.favorites.includes(p.id)
                 beforeSvg.classList.remove('hidden');
             }
 
-            startLook(p);
+            syncFitting(p);startLook(p);
         }
 
         function renderWardrobe() {

@@ -1,5 +1,9 @@
 # Stil Danışmanı · Android ve Cursor yol haritası
 
+## 4.0 · Fotoğraflı kabin
+
+FASHN VTON 1.5, bilgisayarda deneme, USB üzerinden Android bağlantısı ve Kaggle defteri eklendi. Gerçek telefonda bağlantı ve dokunmatik kontrolü bekliyor.
+
 ## 3.0 · Değişen kombinler
 
 Tarz, ana renk, parça sabitleme, görsel paleti ve Pin açıklamasına göre öneriler eklendi. Canlı Pinterest erişimi için onaylı uygulama ve entegrasyon testi bekleniyor.
