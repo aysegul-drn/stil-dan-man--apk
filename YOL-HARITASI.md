@@ -1,5 +1,9 @@
 # Stil Danışmanı · Android ve Cursor yol haritası
 
+## 2.0 · StyloAI
+
+Altı sekme, yerel profil, fotoğraf seçici, temsili önce/sonra kabini, ürün karşılaştırma ve çevrimdışı stil rehberi eklendi. Ayrıntılı form ve eski gardırop korundu. Cihazda güncelleme, fotoğraf seçimi ve dokunmatik kullanım ayrıca doğrulanmalı.
+
 ## 1.0 · Çevrimdışı ilk sürüm
 
 İlk sürümde Java WebView yerel HTML, CSS ve JavaScript dosyalarını gösterir. Sunucuya, üyeliğe ve API anahtarına ihtiyaç duymaz. Uygulama ilk açılışta ağdan dosya indirmez. Ürün ve mağaza bağlantıları harici tarayıcıda açılır.

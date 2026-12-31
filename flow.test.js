@@ -11,7 +11,7 @@ function launch(){
   appendChild(el){this.children.push(el)}
   setAttribute(){} addEventListener(){} scrollIntoView(){} reset(){}
  }
- for(const m of src('index.html').matchAll(/ id="([^"]+)"/g))els[m[1]]=Object.assign(new Element(),{id:m[1]});
+ for(const m of src('detay.html').matchAll(/ id="([^"]+)"/g))els[m[1]]=Object.assign(new Element(),{id:m[1]});
  els.cut.selectedIndex=1;els.color.selectedIndex=0;els.color.value='Siyah';
  const tabs=[0,1,2].map(()=>new Element());
  const document={getElementById:id=>els[id],createElement:()=>new Element(),

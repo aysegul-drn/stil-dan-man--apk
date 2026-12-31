@@ -1,42 +1,553 @@
-<!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'">
-<title>Stylo · Stil Danışmanı</title><link rel="stylesheet" href="style.css"></head>
-<body><header><b>stylo<i>.</i></b><span>STİL DANIŞMANI</span></header>
-<main>
-<section id="home">
-<div class="hero"><small>BEDEN REHBERİ</small><h1>Üzerinde nasıl<br>durur?</h1><p>Ölçülerini karşılaştır,<br>kombinini tamamla.</p>
-<svg viewBox="0 0 160 200" aria-hidden="true">
-<path fill="#476856" d="M10 200V90a70 70 0 0 1 140 0v110"/>
-<g stroke="#ffdab1" fill="none" stroke-width="2"><path d="M75 28a6 6 0 1 1 6 6v7L35 62h92L81 41"/><path d="M28 19v20m-10-10h20m101 76v26m-13-13h26"/></g>
-<path fill="#e1a279" d="M60 48l-22 9-15 36 20 8 10-15-4 46h64l-4-46 10 15 20-8-15-36-22-9Z"/>
-<path fill="#f5c5a1" d="M60 48l-7 38-4 46h64l-4-46-7-38q-23 25-42 0"/>
-<path fill="#f5e6ce" d="M47 117h68l14 80H83l-2-57-2 57H33Z"/>
-<path stroke="#b98769" fill="none" d="M47 124h68m-34 0v21m-37-4q18-2 19-17m55 17q-18-2-19-17M59 58q22 24 44 0"/>
-</svg></div>
-<form id="consult">
-<h2>Ölçülerin <span>cm</span></h2>
-<div class="grid" id="bodyFields"></div>
-<label class="check"><input id="remember" type="checkbox">Ölçülerimi bu cihazda hatırla</label>
-<h2>Seçtiğin parça</h2>
-<div class="tabs" id="categories"><button type="button">Üst giyim</button><button type="button">Alt giyim</button><button type="button">Elbise</button></div>
-<div class="two"><label>İstediğin duruş<select id="cut"><option>Dar</option><option selected>Standart</option><option>Bol</option></select></label>
-<label>Renk<select id="color"><option>Siyah</option><option>Ekru</option><option>Mavi</option><option>Yeşil</option><option>Bordo</option><option>Kahve</option></select></label></div>
-<label class="check"><input id="stretch" type="checkbox">Esnek kumaş</label>
-<details id="details"><summary>Ürün adı ve bağlantısı · isteğe bağlı</summary>
-<label>Ürün adı<input id="product" maxlength="80" placeholder="Örn. Keten gömlek"></label>
-<label>Ürün bağlantısı<input id="link" type="url" maxlength="2048" placeholder="https://…"></label>
-<p>Bağlantı sadece kaydedilir. Mağazadaki ölçüleri aşağıya elle girebilirsin.</p></details>
-<details id="table"><summary>Giysi ölçülerini düzenle</summary><p>Giysinin tam çevresini cm olarak yaz. Düz zemindeki en ölçüsünü ikiyle çarp. Vücut ölçüsü tablosu kullanma.</p><div id="chart"></div><button type="button" id="reset">Örnek tabloyu geri yükle</button></details>
-<p id="notice"></p><p role="alert" id="error"></p>
-<button class="primary">Bedenimi bul <span>→</span></button>
-</form></section>
-<section id="result" hidden></section>
-<section id="closet" hidden></section>
-<section id="profile" hidden><h1>Verilerim</h1><article><h3>Bu cihazda saklananlar</h3><p id="stored"></p><p>Uygulama ölçülerini sunucuya göndermez. Kaydettiğin raporlar ölçü farklarını ve eklediğin bağlantıyı içerir. Mağaza bağlantıları tarayıcıda açılır.</p><button id="forget">Ölçülerimi unut</button><button id="clear">Tüm verilerimi sil</button></article></section>
-</main>
-<nav><button data-id="home"><svg viewBox="0 0 24 24"><path d="M9 6a3 3 0 1 1 3 3v2L2 18h20l-10-7"/></svg>Danışman</button>
-<button data-id="closet"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5z"/></svg>Gardırop</button>
-<button data-id="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Verilerim</button></nav>
-<div role="status" id="toast" hidden></div>
-<script src="fit.js"></script><script src="app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StyloAI — Kişisel Stil, Beden Uyumu ve Sanal Giydirme Asistanı</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<link rel="stylesheet" href="ui.css">
+
+    <style>
+        body {
+            background-color: #EFECE6;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(27, 67, 50, 0.06) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(111, 78, 55, 0.08) 0px, transparent 50%);
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tab-view {
+            animation: fadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom Range Slider */
+        input[type=range].stylo-range {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: #DCE5E0;
+            outline: none;
+        }
+        input[type=range].stylo-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #1B4332;
+            border: 2.5px solid #FFFFFF;
+            box-shadow: 0 2px 6px rgba(27, 67, 50, 0.35);
+            cursor: pointer;
+        }
+        input[type=range].stylo-range::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #1B4332;
+            border: 2.5px solid #FFFFFF;
+            box-shadow: 0 2px 6px rgba(27, 67, 50, 0.35);
+            cursor: pointer;
+        }
+        /* Before/After Slider Area */
+        #compare-container {
+            touch-action: none;
+            user-select: none;
+            perspective: 1000px;
+        }
+        /* Realistic Garment Stage */
+        .vton-3d-stage {
+            transform: rotateY(-4deg) rotateX(1deg);
+            transform-style: preserve-3d;
+            transition: transform 0.35s ease;
+        }
+        #compare-container:hover .vton-3d-stage {
+            transform: rotateY(0deg) rotateX(0deg);
+        }
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(27, 67, 50, 0.18); border-radius: 999px; }
+    input[type=range]{min-height:22px} .nav-btn{min-height:48px} #compare-container{touch-action:pan-y} #ai-chat-modal>div{max-height:92dvh} body{overflow-wrap:anywhere} @media(max-width:370px){main{padding-inline:10px!important} .nav-btn span{font-size:9px}} </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex justify-center">
+
+    <!-- Main Centered Mobile-First App Shell -->
+    <div class="w-full max-w-[480px] min-h-screen bg-cream shadow-2xl flex flex-col relative">
+
+        <!-- ==================== 1. ÜST BAŞLIK (HEADER) ==================== -->
+        <header class="sticky top-0 z-30 bg-forest text-white px-4 py-3.5 shadow-md">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6 text-emerald-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5c0 1.657 1.343 3 3 3s3-1.343 3-3M6 10l6-2 6 2-2 10H8L6 10z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-lg font-extrabold tracking-tight leading-none">StyloAI</h1>
+                        <p class="text-[10.5px] text-emerald-100/90 leading-tight mt-0.5 truncate">Kişisel Stil, Beden Uyumu ve Sanal Giydirme Asistanı</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-earth text-amber-50 text-[10px] font-bold border border-white/15 shadow-sm">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                        Yerel
+                    </span>
+                    <button id="btn-header-auth" onclick="switchTab('profile')"  class="px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold border border-white/20 transition">
+                        Profilim
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ==================== MAIN CONTENT AREA ==================== -->
+        <main class="flex-1 p-4 pb-40 flex flex-col gap-4">
+
+            <!-- ==================== SEKME 1: ANA SAYFA / HIZLI BAKIŞ ==================== -->
+            <section id="tab-home" class="tab-view flex flex-col gap-4">
+                <div class="bg-forest text-white rounded-3xl p-5 shadow-card relative overflow-hidden">
+                    <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/5 pointer-events-none"></div>
+                    <div class="flex items-start justify-between gap-3 relative z-10">
+                        <div>
+                            <p class="text-[11px] uppercase tracking-wider text-emerald-200 font-semibold">Hoş Geldiniz</p>
+                            <h2 id="home-user-name" class="text-xl font-extrabold mt-0.5">Misafir Kullanıcı</h2>
+                            <p id="home-measurements-summary" class="text-xs text-emerald-100/90 mt-1.5">168 cm • 58 kg • 90 / 66 / 94 cm</p>
+                            <span id="home-style-pref" class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-semibold text-emerald-100">Tercih: Kadın</span>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="text-[10px] text-emerald-200 block mb-1">Vücut Tipi</span>
+                            <span id="home-body-shape" class="inline-block px-3 py-1 rounded-full bg-earth text-white text-xs font-bold shadow">Kum Saati</span>
+                        </div>
+                    </div>
+                    <button onclick="switchTab('product')" class="mt-4 w-full py-3 rounded-2xl bg-white text-forest font-bold text-sm hover:bg-emerald-50 active:scale-[0.98] transition flex items-center justify-center gap-2 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                        Yeni Ürün Analiz Et
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-200/70">
+                    <h3 class="text-sm font-bold text-forest mb-3">StyloAI Nasıl Çalışır?</h3>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="p-3 rounded-2xl bg-forest-soft border border-forest/10">
+                            <span class="w-6 h-6 rounded-lg bg-forest text-white text-xs font-bold inline-flex items-center justify-center mb-1.5">1</span>
+                            <div class="text-xs font-bold text-forest">Ölçü &amp; Fotoğraf</div>
+                            <p class="text-[10.5px] text-slate-600 mt-0.5 leading-snug">Vücut ölçülerini gir, tam boy fotoğrafını yükle.</p>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-earth-soft border border-earth/10">
+                            <span class="w-6 h-6 rounded-lg bg-earth text-white text-xs font-bold inline-flex items-center justify-center mb-1.5">2</span>
+                            <div class="text-xs font-bold text-earth">Ürünü Paylaş</div>
+                            <p class="text-[10.5px] text-slate-600 mt-0.5 leading-snug">Pazaryeri linki veya ekran görüntüsünü ekle.</p>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-earth-soft border border-earth/10">
+                            <span class="w-6 h-6 rounded-lg bg-earth text-white text-xs font-bold inline-flex items-center justify-center mb-1.5">3</span>
+                            <div class="text-xs font-bold text-earth">Beden Raporu</div>
+                            <p class="text-[10.5px] text-slate-600 mt-0.5 leading-snug">0–100 uyum skoru ve gerekçeli kalıp önerisi al.</p>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-forest-soft border border-forest/10">
+                            <span class="w-6 h-6 rounded-lg bg-forest text-white text-xs font-bold inline-flex items-center justify-center mb-1.5">4</span>
+                            <div class="text-xs font-bold text-forest">Kabin &amp; Kombin</div>
+                            <p class="text-[10.5px] text-slate-600 mt-0.5 leading-snug">Önce/Sonra gör ve uyumlu parçaları keşfet.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-200/70">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-forest">Ürünler ve örnek öneriler</h3>
+                        <button onclick="switchTab('product')" class="text-xs font-semibold text-earth hover:underline">Tümünü Gör</button>
+                    </div>
+                    <div id="home-recent-list" class="flex flex-col gap-2.5"></div>
+                </div>
+            </section>
+
+            <!-- ==================== SEKME 2: PROFİL VE ÖLÇÜLER ==================== -->
+            <section id="tab-profile" class="tab-view hidden flex-col gap-4">
+                <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-200/70 flex gap-3.5 items-center">
+                    <div class="w-24 h-36 rounded-2xl bg-forest-soft border-2 border-dashed border-forest/30 overflow-hidden relative flex items-center justify-center shrink-0">
+                        <img id="profile-photo-img" src="" alt="Tam Boy Fotoğraf" class="hidden w-full h-full object-cover">
+                        <div id="profile-photo-placeholder" class="flex flex-col items-center justify-center text-center p-2">
+                            <svg class="w-10 h-14 text-forest/40" viewBox="0 0 64 100" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <circle cx="32" cy="14" r="9"/>
+                                <path d="M20 30c4-3 20-3 24 0l4 26h-6l-2-14v24l4 30h-7l-5-24-5 24h-7l4-30V42l-2 14h-6l4-26z"/>
+                            </svg>
+                            <span class="text-[9.5px] font-semibold text-forest/70 mt-1">Fotoğraf Yok</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 flex flex-col gap-1.5">
+                        <h3 class="text-sm font-bold text-forest">Tam Boy Fotoğraf</h3>
+                        <p class="text-[11px] text-slate-600 leading-snug">Sihirli Kabin&#39;de daha iyi sonuç için sade kıyafetli tam boy fotoğraf yükleyebilirsiniz.</p>
+                        <div class="flex flex-wrap gap-2 mt-1">
+                            <label class="px-3 py-2 rounded-xl bg-forest text-white text-[11px] font-bold cursor-pointer hover:bg-forest-light transition inline-flex items-center gap-1">
+                                <span>Fotoğraf Yükle</span>
+                                <input id="body-photo-input" type="file" accept="image/*" onchange="handleBodyPhoto(event)" class="hidden">
+                            </label>
+                            <button id="btn-del-body-photo" onclick="removeBodyPhoto()" class="hidden px-2.5 py-2 rounded-xl bg-earth-soft text-earth text-[11px] font-bold hover:bg-earth hover:text-white transition">
+                                Kaldır
+                            </button>
+                        </div>
+                    </div>
+                </div>
+<label class="flex gap-2 text-xs text-forest items-center"><input type="checkbox" id="photo-consent" onchange="document.getElementById('kvkk-photo').checked=this.checked;saveSettingsState()">18 yaşımı doldurdum. Fotoğrafımı bu cihazda kabin önizlemesi için kullanmak istiyorum.</label>
+                <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-200/70 flex flex-col gap-3.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-forest">Kişisel Bilgiler &amp; Ölçüler</h3>
+                        <span id="profile-shape-badge" class="px-3 py-1 rounded-full bg-earth text-white text-xs font-bold shadow-sm">Kum Saati</span>
+                    </div>
+
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">Ad Soyad</label>
+                        <input id="inp-fullname" type="text" placeholder="Adınız Soyadınız" oninput="saveProfileState()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-cream text-sm font-medium focus:outline-none focus:border-forest">
+                    </div>
+
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1.5">Kalıp / Stil Tercihi</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" data-pref="kadin" onclick="setStylePref('kadin')" class="pref-btn py-2.5 rounded-xl text-xs font-bold border border-forest bg-forest text-white transition">Kadın</button>
+                            <button type="button" data-pref="erkek" onclick="setStylePref('erkek')" class="pref-btn py-2.5 rounded-xl text-xs font-bold border border-slate-300 bg-cream text-slate-700 hover:bg-forest-soft transition">Erkek</button>
+                            <button type="button" data-pref="unisex" onclick="setStylePref('unisex')" class="pref-btn py-2.5 rounded-xl text-xs font-bold border border-slate-300 bg-cream text-slate-700 hover:bg-forest-soft transition">Unisex</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center text-xs font-semibold mb-1">
+                            <span class="text-slate-600">Boy (cm)</span>
+                            <span id="lbl-height" class="text-forest font-bold">168 cm</span>
+                        </div>
+                        <input id="inp-height" type="range" min="145" max="205" value="168" oninput="updateMeasurements()" class="stylo-range">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center text-xs font-semibold mb-1">
+                            <span class="text-slate-600">Kilo (kg)</span>
+                            <span id="lbl-weight" class="text-forest font-bold">58 kg</span>
+                        </div>
+                        <input id="inp-weight" type="range" min="40" max="140" value="58" oninput="updateMeasurements()" class="stylo-range">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center text-xs font-semibold mb-1">
+                            <span class="text-slate-600">Göğüs Çevresi (cm)</span>
+                            <span id="lbl-chest" class="text-forest font-bold">90 cm</span>
+                        </div>
+                        <input id="inp-chest" type="range" min="70" max="135" value="90" oninput="updateMeasurements()" class="stylo-range">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center text-xs font-semibold mb-1">
+                            <span class="text-slate-600">Bel Çevresi (cm)</span>
+                            <span id="lbl-waist" class="text-forest font-bold">66 cm</span>
+                        </div>
+                        <input id="inp-waist" type="range" min="52" max="125" value="66" oninput="updateMeasurements()" class="stylo-range">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center text-xs font-semibold mb-1">
+                            <span class="text-slate-600">Basen Çevresi (cm)</span>
+                            <span id="lbl-hip" class="text-forest font-bold">94 cm</span>
+                        </div>
+                        <input id="inp-hip" type="range" min="76" max="145" value="94" oninput="updateMeasurements()" class="stylo-range">
+                    </div>
+
+                    <button onclick="showToast('Ölçüleriniz kaydedildi ve beden raporunuz güncellendi ✓')" class="mt-1 w-full py-3 rounded-2xl bg-forest text-white text-sm font-bold hover:bg-forest-light active:scale-[0.98] transition shadow-sm">
+                        Değişiklikleri Kaydet
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== SEKME 3: ÜRÜN ANALİZİ ==================== -->
+            <section id="tab-product" class="tab-view hidden flex-col gap-4">
+                <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-200/70 flex flex-col gap-3">
+                    <h3 class="text-sm font-bold text-forest">Trendyol / Hepsiburada Ürün Ekle</h3>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 block mb-1">Ürün Bağlantısı (Link)</label>
+                        <input id="inp-product-url" type="url" placeholder="https://www.trendyol.com/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-cream text-sm focus:outline-none focus:border-forest">
+                    </div>
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-earth-soft border border-earth/15">
+                        <div class="text-[11px] text-earth font-medium">
+                            <strong class="block text-xs">Ekran Görüntüsü Yükle</strong>
+                            <span id="prod-upload-status">Seçilen görsel yok (opsiyonel)</span>
+                        </div>
+                        <label class="shrink-0 px-3 py-2 rounded-xl bg-earth text-white text-xs font-bold cursor-pointer hover:bg-earth-light transition">
+                            Görsel Seç
+                            <input id="prod-photo-input" type="file" accept="image/*" onchange="handleProductImage(event)" class="hidden">
+                        </label>
+                    </div>
+<img id="product-preview" alt="Ürün ekran görüntüsü" class="hidden w-full max-h-80 object-contain">
+<p class="text-xs text-slate-600">Bağlantı kaydedilir. Görsel ve bağlantıdan otomatik ölçü okunmaz.</p>
+<a href="detay.html" class="text-sm font-bold text-earth">Giysi ölçülerini elle karşılaştır →</a>                    <button onclick="analyzeCustomUrl()" class="w-full py-3 rounded-2xl bg-forest text-white text-sm font-bold hover:bg-forest-light active:scale-[0.98] transition shadow-sm">
+                        Analiz Et
+                    </button>
+                </div>
+
+                <div class="flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between px-1">
+                        <h3 class="text-sm font-bold text-forest">Tek Tıkla Örnek Ürün Dene</h3>
+                        <span id="product-pref-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-earth-soft text-earth">Kadın Koleksiyonu</span>
+                    </div>
+                    <div id="sample-products-grid" class="flex flex-col gap-2.5"></div>
+                </div>
+            </section>
+
+            <!-- ==================== SEKME 4: BEDEN RAPORU ==================== -->
+            <section id="tab-report" class="tab-view hidden flex-col gap-3.5">
+                <div class="bg-forest text-white rounded-3xl p-5 shadow-card flex items-center gap-4">
+                    <div class="relative w-24 h-24 shrink-0">
+                        <svg class="w-24 h-24 -rotate-90" viewBox="0 0 88 88">
+                            <circle cx="44" cy="44" r="37" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="8"/>
+                            <circle id="report-ring" cx="44" cy="44" r="37" fill="none" stroke="#6EE7B7" stroke-width="8" stroke-linecap="round" stroke-dasharray="232.48" stroke-dashoffset="18"/>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="report-score" class="text-2xl font-extrabold leading-none">92</span>
+                            <span class="text-[10px] text-emerald-200 font-medium">/ 100</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <span class="text-[10.5px] uppercase tracking-wider text-emerald-200 font-semibold">Önerilen Beden</span>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span id="report-rec-size" class="text-3xl font-extrabold leading-none">M</span>
+                            <span id="report-alt-size" class="px-2.5 py-1 rounded-full bg-white/15 text-emerald-100 text-[11px] font-semibold">Alt: L</span>
+                        </div>
+                        <p id="report-prod-name" class="text-xs text-emerald-100/90 mt-1.5 truncate">Keten Blazer</p>
+                        <p id="report-prod-fit" class="text-[10.5px] text-emerald-200/80">Regular Kalıp • Az Esnek</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-card border-l-4 border-l-forest">
+                    <h4 class="text-xs font-bold text-forest flex items-center gap-1.5 mb-1"><span>✓</span> Neden Yakışır?</h4>
+                    <p id="report-why" class="text-xs text-slate-700 leading-relaxed"></p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-card border-l-4 border-l-earth">
+                    <h4 class="text-xs font-bold text-earth flex items-center gap-1.5 mb-1"><span>!</span> Dikkat Edilmesi Gerekenler</h4>
+                    <p id="report-warn" class="text-xs text-slate-700 leading-relaxed"></p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-card border-l-4 border-l-emerald-600">
+                    <h4 class="text-xs font-bold text-emerald-800 flex items-center gap-1.5 mb-1"><span>★</span> Beden Tavsiyesi</h4>
+                    <p id="report-advice" class="text-xs text-slate-700 leading-relaxed"></p>
+                </div>
+
+<a id="source-link" class="hidden text-sm font-bold text-earth" rel="noreferrer">Mağazada aç ↗</a><a href="detay.html" class="text-sm font-bold text-forest">Ayrıntılı beden tablosu →</a>                <div class="grid grid-cols-2 gap-2.5 mt-1">
+                    <button onclick="switchTab('vton')" class="py-3 rounded-2xl bg-earth text-white text-xs font-bold hover:bg-earth-light transition shadow-sm">
+                        Sihirli Kabin&#39;de Gör
+                    </button>
+                    <button id="fav-toggle" onclick="toggleFavoriteCurrent()" class="py-3 rounded-2xl bg-forest text-white text-xs font-bold hover:bg-forest-light transition shadow-sm">
+                        ♥ Favorilere Ekle
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== SEKME 5: SİHİRLİ KABİN & KOMBİNLER ==================== -->
+            <section id="tab-vton" class="tab-view hidden flex-col gap-4">
+                <div class="bg-white rounded-3xl p-3 shadow-card border border-slate-200/70">
+                    <div id="compare-container" class="relative w-full h-96 rounded-2xl overflow-hidden bg-slate-200 cursor-ew-resize">
+                        <!-- AFTER Layer (Realistic Studio Lighting + Garment Overlay) -->
+                        <div class="absolute inset-0 bg-gradient-to-b from-[#DCEAE3] via-[#CBE0D5] to-[#AFC8BC] flex flex-col items-center justify-center vton-3d-stage">
+                            <!-- Studio Spotlight -->
+                            <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 50% 24%, rgba(255,255,255,0.48) 0%, transparent 56%), linear-gradient(120deg, rgba(255,255,255,0.18) 12%, transparent 45%, rgba(16,42,31,0.16) 88%);"></div>
+                            <!-- Floor Contact Shadow -->
+                            <div class="absolute bottom-5 left-1/2 -translate-x-1/2 w-40 h-7 rounded-full pointer-events-none" style="background: radial-gradient(ellipse at center, rgba(16,42,31,0.34) 0%, transparent 72%);"></div>
+
+                            <img id="vton-after-photo" src="" alt="Sonra" class="hidden w-full h-full object-cover brightness-105 contrast-105 saturate-110">
+                            <div id="vton-color-tint" class="absolute inset-0 pointer-events-none transition-colors duration-300" style="background: linear-gradient(180deg, rgba(27,67,50,0.10) 0%, rgba(27,67,50,0.38) 55%, rgba(27,67,50,0.18) 100%); mix-blend-mode: multiply;"></div>
+                            <svg id="vton-garment-overlay" class="absolute inset-0 w-full h-full pointer-events-none drop-shadow-[0_18px_28px_rgba(0,0,0,0.36)]" viewBox="0 0 240 360" preserveAspectRatio="xMidYMid meet"></svg>
+
+                            <span id="vton-after-badge" class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-forest text-white text-[10px] font-bold shadow border border-white/25 z-10">
+                                Sonra: Keten Blazer - M
+                            </span>
+                            <div class="absolute bottom-10 right-3 bg-white/95 backdrop-blur-md border border-forest/20 rounded-2xl px-2.5 py-1.5 shadow-md flex items-center gap-2 z-10">
+                                <span id="vton-overlay-icon" class="text-sm">🧥</span>
+                                <div>
+                                    <div id="vton-overlay-title" class="text-[10px] font-bold text-forest leading-tight">Keten Blazer</div>
+                                    <div id="vton-overlay-size" class="text-[9px] font-semibold text-earth">Önerilen: M</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BEFORE Layer (Top Clipped - Original) -->
+                        <div id="compare-before" class="absolute inset-0 bg-gradient-to-b from-[#F4EFEA] to-[#E5DDD5] flex flex-col items-center justify-center" style="clip-path: inset(0 50% 0 0);">
+                            <img id="vton-before-photo" src="" alt="Önce" class="hidden w-full h-full object-cover">
+                            <svg id="vton-before-svg" class="w-40 h-64 text-earth" viewBox="0 0 80 140" fill="none">
+                                <circle cx="40" cy="18" r="10" fill="#6F4E37" fill-opacity="0.5"/>
+                                <path d="M27 34 L53 34 L57 68 L50 68 L48 54 L47 128 L41 128 L40 82 L39 128 L33 128 L32 54 L30 68 L23 68 Z" fill="#6F4E37" fill-opacity="0.30" stroke="#6F4E37" stroke-width="1.5"/>
+                            </svg>
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-earth text-white text-[10px] font-bold shadow border border-white/25">Önce</span>
+                        </div>
+
+                        <!-- Handle -->
+                        <div id="compare-handle" class="absolute top-0 bottom-0 w-0.5 bg-white shadow z-20 pointer-events-none" style="left: 50%;">
+                            <div class="w-9 h-9 rounded-full bg-white text-forest border border-slate-200 shadow-lg flex items-center justify-center text-xs font-extrabold absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                                ↔
+                            </div>
+                        </div>
+
+                        <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-md bg-black/60 text-white text-[9.5px] font-medium backdrop-blur-sm z-20 pointer-events-none">
+                            Temsili çizimdir. Gerçek giysi uyumunu göstermez.
+                        </span>
+                    </div>
+
+                    <div class="flex items-center justify-between px-1 pt-2.5">
+                        <span id="vton-caption" class="text-xs font-bold text-forest">Keten Blazer • M (%94)</span>
+                        <button onclick="showToast('Kabin yalnızca örnek çizimi fotoğrafın üzerine yerleştirir.')" class="text-[11px] font-medium text-earth hover:underline">
+                            Nasıl çalışır?
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2.5">
+                    <h3 class="text-sm font-bold text-forest px-1">Tamamlayıcı Kombin Parçaları</h3>
+                    <div id="vton-combos-list" class="flex flex-col gap-2.5"></div>
+                </div>
+            </section>
+
+            <!-- ==================== SEKME 6: GARDIROP & AYARLAR ==================== -->
+            <section id="tab-wardrobe" class="tab-view hidden flex-col gap-4"><a class="text-sm font-bold text-earth" href="detay.html" onclick="sessionStorage.setItem('openCloset','1')">Kayıtlı ayrıntılı raporlarım →</a>
+                <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-200/70">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-forest">Favori Ürünlerim</h3>
+                        <span id="fav-count-pill" class="px-2.5 py-0.5 rounded-full bg-forest-soft text-forest text-[11px] font-bold">0 Ürün</span>
+                    </div>
+                    <div id="wardrobe-fav-list" class="flex flex-col gap-2.5">
+                        <p class="text-xs text-slate-500 text-center py-4">Henüz favorilere eklenen ürün yok.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-200/70 flex flex-col gap-3">
+                    <h3 class="text-sm font-bold text-forest">İki Ürünü Yan Yana Kıyasla</h3>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <select id="cmp-select-1" onchange="renderComparison()" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-cream text-xs font-semibold text-forest"></select>
+                        <select id="cmp-select-2" onchange="renderComparison()" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-cream text-xs font-semibold text-earth"></select>
+                    </div>
+                    <div id="cmp-result-grid" class="grid grid-cols-2 gap-2.5"></div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-200/70 flex flex-col gap-3">
+                    <h3 class="text-sm font-bold text-forest">Verilerim ve izinler</h3>
+
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <div class="text-xs font-semibold text-slate-800">Tam Boy Fotoğraf İşleme Rızası</div>
+                            <div class="text-[10.5px] text-slate-500">18 yaş ve üzeri · cihazda önizleme için</div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input id="kvkk-photo" type="checkbox" onchange="saveSettingsState()" class="sr-only peer">
+                            <div class="w-10 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-4 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-forest"></div>
+                        </label>
+                    </div>
+
+<p class="text-xs text-slate-600">Fotoğraf bu cihazda kalır. İzni kapatmak kayıtlı fotoğrafı siler. Profil ve sohbet verileri cihazda saklanır.</p>
+
+                    <button onclick="openResetModal()" class="mt-2 w-full py-3 rounded-2xl bg-red-50 text-red-700 border border-red-200 text-xs font-bold hover:bg-red-100 transition">
+                        Verilerimi / Hesabımı Sil
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- ==================== ALT NAVİGASYON ÇUBUĞU (6 SEKME) ==================== -->
+        <nav class="fixed bottom-0 w-full max-w-[480px] bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-1 py-1.5 grid grid-cols-6 gap-0.5 z-30 shadow-nav">
+            <button data-tab="home" onclick="switchTab('home')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-forest font-bold transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                <span class="text-[9.5px] mt-0.5">Ana</span>
+            </button>
+            <button data-tab="profile" onclick="switchTab('profile')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                <span class="text-[9.5px] mt-0.5">Profil</span>
+            </button>
+            <button data-tab="product" onclick="switchTab('product')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                <span class="text-[9.5px] mt-0.5">Ürün</span>
+            </button>
+            <button data-tab="report" onclick="switchTab('report')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span class="text-[9.5px] mt-0.5">Rapor</span>
+            </button>
+            <button data-tab="vton" onclick="switchTab('vton')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                <span class="text-[9.5px] mt-0.5">Kabin</span>
+            </button>
+            <button data-tab="wardrobe" onclick="switchTab('wardrobe')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                <span class="text-[9.5px] mt-0.5">Gardırop</span>
+            </button>
+        </nav>
+
+        <!-- Custom Reset Confirmation Modal -->
+        <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-5">
+            <div class="w-full max-w-sm bg-cream rounded-3xl p-6 shadow-2xl border border-slate-200 flex flex-col gap-3">
+                <h3 class="text-base font-bold text-red-700">Tüm Verileri Sil</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Profil bilgileriniz, vücut ölçüleriniz, yüklediğiniz fotoğraflar ve favori ürünleriniz bu cihazdan kalıcı olarak silinecektir. Emin misiniz?
+                </p>
+                <div class="flex gap-2 mt-2">
+                    <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">Vazgeç</button>
+                    <button onclick="confirmResetAll()" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700">Kalıcı Sil</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Toast -->
+        <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 w-[90%] max-w-[420px] z-50 bg-forest text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-xl border border-white/15 text-center"></div>
+
+        <!-- ==================== YÜZEN AI STİL ARKADAŞI BUTONU ==================== -->
+        <button id="btn-ai-fab" onclick="toggleAiChat(true)" aria-label="Stil Arkadaşı ile Sohbet Et" class="fixed bottom-20 right-4 sm:right-[calc(50%-224px)] z-40 h-12 px-4 rounded-full bg-forest hover:bg-forest-light text-white shadow-xl border border-white/25 flex items-center gap-2 transition active:scale-95">
+            <span class="relative flex h-2.5 w-2.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+            </span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+            </svg>
+            <span class="text-xs font-bold tracking-tight">Stil rehberi</span>
+        </button>
+
+        <!-- ==================== AI STİL ARKADAŞI SOHBET PENCERESİ ==================== -->
+        <div id="ai-chat-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center sm:p-4">
+            <div class="w-full max-w-[460px] h-[85vh] sm:h-[680px] bg-cream rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+                <div class="bg-forest text-white px-4 py-3.5 flex items-center justify-between shrink-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-base shrink-0">✨</div>
+                        <div class="min-w-0">
+                            <div class="text-sm font-extrabold leading-tight flex items-center gap-1.5">
+                                <span>Stil rehberi · Çevrimdışı</span>
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            </div>
+                            <p id="ai-context-subtitle" class="text-[10.5px] text-emerald-100/90 truncate">Ölçülerin ve aktif ürünle bağlantılı</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button onclick="clearAiChat()" title="Sohbeti Temizle" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center justify-center transition">↺</button>
+                        <button onclick="toggleAiChat(false)" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center justify-center transition">✕</button>
+                    </div>
+                </div>
+
+                <div id="ai-messages" class="flex-1 overflow-y-auto p-4 flex flex-col gap-3 bg-cream"></div>
+
+                <div class="px-3 pt-2 pb-1.5 bg-white border-t border-slate-200/70 flex gap-1.5 overflow-x-auto shrink-0">
+                    <button onclick="sendQuickPrompt('Bu ürün bana yakışır mı, dürüstçe söyle?')" class="shrink-0 px-3 py-1.5 rounded-full bg-forest-soft text-forest text-[11px] font-semibold hover:bg-forest hover:text-white transition">Bu ürün yakışır mı?</button>
+                    <button onclick="sendQuickPrompt('Hangi bedeni seçmeliyim ve neden?')" class="shrink-0 px-3 py-1.5 rounded-full bg-earth-soft text-earth text-[11px] font-semibold hover:bg-earth hover:text-white transition">Hangi beden almalıyım?</button>
+                    <button onclick="sendQuickPrompt('Bunu neyle kombinlesem harika durur?')" class="shrink-0 px-3 py-1.5 rounded-full bg-forest-soft text-forest text-[11px] font-semibold hover:bg-forest hover:text-white transition">Neyle kombinleyeyim?</button>
+                    <button onclick="sendQuickPrompt('Vücut tipime göre nasıl kesimler tercih etmeliyim?')" class="shrink-0 px-3 py-1.5 rounded-full bg-earth-soft text-earth text-[11px] font-semibold hover:bg-earth hover:text-white transition">Vücut tipim &amp; stil</button>
+                </div>
+
+                <form onsubmit="handleAiSubmit(event)" class="p-3 bg-white border-t border-slate-100 flex items-center gap-2 shrink-0">
+                    <input id="ai-input" type="text" placeholder="Bir arkadaşına sorar gibi yaz..." class="flex-1 px-3.5 py-2.5 rounded-2xl border border-slate-300 bg-cream text-xs focus:outline-none focus:border-forest">
+                    <button id="btn-ai-send" type="submit" class="w-10 h-10 rounded-2xl bg-forest hover:bg-forest-light text-white flex items-center justify-center shrink-0 transition active:scale-95 disabled:opacity-50">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+<script src="fit.js"></script><script src="stylo.js"></script></body></html>

@@ -29,7 +29,8 @@
         "args": [
           "--test",
           "fit.test.js",
-          "flow.test.js"
+          "flow.test.js",
+          "stylo.test.js"
         ],
         "problemMatcher": []
       },

@@ -1,5 +1,5 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const files={'index.html':'text/html','app.js':'text/javascript','fit.js':'text/javascript','style.css':'text/css'};
+const files={'bridge.js':'text/javascript','detay.html':'text/html','ui.css':'text/css','stylo.js':'text/javascript','index.html':'text/html','app.js':'text/javascript','fit.js':'text/javascript','style.css':'text/css'};
 http.createServer((req,res)=>{
  const file=req.url==='/'?'index.html':req.url.slice(1);
  if(!Object.hasOwn(files,file)){res.writeHead(404);return res.end()}
